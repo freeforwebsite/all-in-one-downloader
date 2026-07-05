@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>YTPipe Hub - Premium Multi-Service Downloader</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Download videos and audio from YouTube, Instagram posts and reels, and TeraBox files online 24/7 without ads or limits.">
+  <meta name="keywords" content="youtube downloader, instagram downloader, terabox downloader, terabox bypass, mp4 download, mp3 download">
+  
+  <!-- Premium Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Plyr Video Player for TeraBox Streaming -->
+  <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css">
+  
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <!-- Animated Background Shapes -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  <div class="bg-glow bg-glow-3"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="logo-icon">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+        </svg>
+        <h1>YTPipe <span>Hub</span></h1>
+      </div>
+      
+      <!-- Diagnostic Connection Badge -->
+      <div id="connection-badge" class="connection-status checking">
+        <span class="status-dot"></span>
+        <span class="status-text">Checking Local Engine...</span>
+      </div>
+    </header>
+
+    <!-- Main Card -->
+    <main class="main-card">
+      
+      <!-- Service Navigation Tabs -->
+      <nav class="service-tabs">
+        <button class="tab-btn active" data-service="auto">
+          <i data-lucide="sparkles"></i>
+          <span>Auto Detect</span>
+        </button>
+        <button class="tab-btn" data-service="youtube">
+          <i data-lucide="youtube"></i>
+          <span>YouTube</span>
+        </button>
+        <button class="tab-btn" data-service="instagram">
+          <i data-lucide="instagram"></i>
+          <span>Instagram</span>
+        </button>
+        <button class="tab-btn" data-service="terabox">
+          <i data-lucide="folder-open"></i>
+          <span>TeraBox</span>
+        </button>
+      </nav>
+
+      <!-- Input Section -->
+      <section class="search-section">
+        <div class="input-wrapper">
+          <i data-lucide="link" class="input-link-icon"></i>
+          <input type="text" id="url-input" placeholder="Paste link here (YouTube, Instagram, or TeraBox)..." autocomplete="off">
+          <button id="btn-clear" class="btn-clear-input hidden" title="Clear input">
+            <i data-lucide="x"></i>
+          </button>
+          
+          <!-- Smart Auto Detect Badge -->
+          <div id="detect-badge" class="detect-badge hidden">
+            <span class="detect-text">YouTube</span>
+          </div>
+        </div>
+        
+        <button id="btn-submit" class="btn-primary">
+          <span>Extract</span>
+          <i data-lucide="arrow-right"></i>
+        </button>
+      </section>
+
+      <!-- Error Message Container -->
+      <div id="error-container" class="error-container hidden">
+        <i data-lucide="alert-circle" class="error-icon"></i>
+        <span id="error-message">Failed to extract video details.</span>
+      </div>
+
+      <!-- Skeletons & Loader Section -->
+      <section id="loader-section" class="loader-section hidden">
+        <div class="skeleton-thumbnail"></div>
+        <div class="skeleton-details">
+          <div class="skeleton-line skeleton-title"></div>
+          <div class="skeleton-line skeleton-meta"></div>
+        </div>
+        <div class="skeleton-formats">
+          <div class="skeleton-format-item"></div>
+          <div class="skeleton-format-item"></div>
+        </div>
+      </section>
+
+      <!-- RESULTS DOCK -->
+      <section id="results-section" class="results-section hidden">
+        
+        <!-- YOUTUBE CONTENT CARD -->
+        <div id="yt-result" class="result-content hidden">
+          <div class="meta-card">
+            <div class="meta-thumbnail-wrapper">
+              <img id="yt-thumbnail" src="" alt="Thumbnail">
+              <span id="yt-duration" class="badge-duration">0:00</span>
+            </div>
+            <div class="meta-details">
+              <h2 id="yt-title" class="video-title-text">Video Title</h2>
+              <div class="meta-channel-row">
+                <a id="yt-author" href="#" target="_blank" class="channel-link">Channel Name</a>
+                <span id="yt-views" class="views-count">0 views</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- YouTube Fallback Mode Info Alert -->
+          <div id="yt-fallback-alert" class="fallback-alert-card hidden">
+            <i data-lucide="info" class="fallback-alert-icon"></i>
+            <div class="fallback-alert-text">
+              <strong>Cloud Fallback Mode Active</strong>
+              <p>Standard format selection is restricted online due to YouTube protection. You can download the full video or audio directly below!</p>
+            </div>
+          </div>
+
+          <!-- YouTube Format Selector Tabs -->
+          <div class="formats-tabs-container">
+            <nav class="formats-tabs">
+              <button class="format-tab-btn active" data-tab="video-audio">Video + Audio</button>
+              <button class="format-tab-btn" data-tab="audio-only">Audio Only</button>
+              <button class="format-tab-btn" data-tab="video-only">Video Only</button>
+            </nav>
+
+            <div class="format-list-panel active" id="yt-video-audio-list">
+              <!-- Dynamically populated -->
+            </div>
+            <div class="format-list-panel" id="yt-audio-only-list">
+              <!-- Dynamically populated -->
+            </div>
+            <div class="format-list-panel" id="yt-video-only-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <!-- INSTAGRAM CONTENT CARD -->
+        <div id="ig-result" class="result-content hidden">
+          <!-- Profile Card -->
+          <div id="ig-profile-card" class="ig-profile-card hidden">
+            <img id="ig-profile-pic" class="ig-profile-pic" src="" alt="Profile Photo">
+            <div class="ig-profile-info">
+              <h2 id="ig-full-name">Full Name</h2>
+              <span id="ig-username">@username</span>
+              <p id="ig-bio" class="ig-bio"></p>
+            </div>
+          </div>
+
+          <!-- Post Card -->
+          <div id="ig-post-card" class="ig-post-card hidden">
+            <h3 id="ig-post-title" class="ig-post-title">Instagram Post</h3>
+            
+            <!-- Carousel Container -->
+            <div class="ig-carousel">
+              <div id="ig-carousel-slides" class="ig-carousel-slides">
+                <!-- Dynamically populated images / videos -->
+              </div>
+              <button id="ig-carousel-prev" class="ig-carousel-nav prev hidden"><i data-lucide="chevron-left"></i></button>
+              <button id="ig-carousel-next" class="ig-carousel-nav next hidden"><i data-lucide="chevron-right"></i></button>
+              
+              <!-- Indicator Dots -->
+              <div id="ig-carousel-dots" class="ig-carousel-dots"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TERABOX CONTENT CARD -->
+        <div id="tb-result" class="result-content hidden">
+          <div class="tb-stream-section">
+            <!-- Plyr HTML5 & HLS Video Player -->
+            <div class="player-wrapper">
+              <video id="player" playsinline controls data-poster="">
+                <source src="" type="video/mp4">
+              </video>
+            </div>
+
+            <div class="tb-meta-info">
+              <h2 id="tb-title">File Name</h2>
+              <div class="tb-meta-grid">
+                <div class="tb-meta-item">
+                  <span class="tb-meta-label">Size</span>
+                  <span id="tb-size" class="tb-meta-value">-</span>
+                </div>
+                <div class="tb-meta-item">
+                  <span class="tb-meta-label">Type</span>
+                  <span id="tb-type" class="tb-meta-value">-</span>
+                </div>
+                <div class="tb-meta-item">
+                  <span class="tb-meta-label">Category</span>
+                  <span id="tb-category" class="tb-meta-value">-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Custom Premium Download & Stream Buttons -->
+            <div class="tb-actions-row">
+              <a id="tb-download-btn" href="#" target="_blank" class="btn-action btn-download-direct">
+                <i data-lucide="download"></i>
+                <span>Direct Download</span>
+              </a>
+              <button id="tb-copy-btn" class="btn-action btn-copy-link">
+                <i data-lucide="copy"></i>
+                <span>Copy Stream Link</span>
+              </button>
+              <a id="tb-vlc-btn" href="#" class="btn-action btn-player-vlc">
+                <i data-lucide="play-circle"></i>
+                <span>VLC Player</span>
+              </a>
+              <a id="tb-mx-btn" href="#" class="btn-action btn-player-mx">
+                <i data-lucide="play"></i>
+                <span>MX Player</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Multi-File Folder Directory Tree Playlist -->
+          <div id="tb-folder-playlist" class="folder-playlist-card hidden">
+            <h3 class="playlist-header">
+              <i data-lucide="folder-tree"></i>
+              <span>Folder Directory Files</span>
+            </h3>
+            <div id="tb-playlist-files" class="playlist-files-list">
+              <!-- Dynamically populated files tree -->
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Overlay Loader for Merged Video Muxing -->
+    <div id="overlay-loader" class="overlay-loader hidden">
+      <div class="overlay-card">
+        <div class="spinner-container">
+          <div class="double-spinner"></div>
+        </div>
+        <h3>Muxing Streams...</h3>
+        <p>Combining HD Video and HQ Audio. This takes just a moment...</p>
+        
+        <!-- Immediate Dismiss button for long downloads -->
+        <button id="btn-dismiss-overlay" class="btn-dismiss-overlay">Close Window</button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>&copy; 2026 YTPipe Hub. Designed for maximum speed and zero blockages.</p>
+    </footer>
+  </div>
+
+  <!-- Plyr and HLS.js Libraries for TeraBox Streaming -->
+  <script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  
+  <!-- Application Controller Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
