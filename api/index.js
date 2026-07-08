@@ -249,70 +249,150 @@ app.get('/api/info', async (req, res) => {
 
         const formatsList = info.formats || [];
 
-        const audioOnly = formatsList
-          .filter(f => f.acodec && f.acodec !== 'none' && (!f.vcodec || f.vcodec === 'none'))
-          .map(f => {
-            const size = f.filesize || f.filesize_approx || null;
-            return {
-              itag: f.format_id,
-              container: f.ext || 'm4a',
-              audioBitrate: Math.round(f.abr || f.tbr || 128),
-              sizeBytes: size,
-              sizeLabel: size ? (size / (1024 * 1024)).toFixed(1) + ' MB' : 'Stream'
-            };
-          });
-
-        const videoOnly = formatsList
-          .filter(f => f.vcodec && f.vcodec !== 'none' && (!f.acodec || f.acodec === 'none'))
-          .map(f => {
-            const size = f.filesize || f.filesize_approx || null;
-            return {
-              itag: f.format_id,
-              container: f.ext || 'mp4',
-              qualityLabel: f.format_note || f.resolution || 'HD',
-              sizeBytes: size,
-              sizeLabel: size ? (size / (1024 * 1024)).toFixed(1) + ' MB' : 'Stream'
-            };
-          });
-
         const uniqueVideoWithAudio = [];
-        const seenKeys = new Set();
-        
-        for (const f of formatsList) {
-          if (f.vcodec && f.vcodec !== 'none' && f.acodec && f.acodec !== 'none') {
-            const label = f.format_note || f.resolution || 'HD';
-            const size = f.filesize || f.filesize_approx || null;
-            
-            const item = {
-              itag: f.format_id,
-              container: f.ext || 'mp4',
-              qualityLabel: label,
-              sizeBytes: size,
-              sizeLabel: size ? (size / (1024 * 1024)).toFixed(1) + ' MB' : 'Stream',
-              needsMerging: false
-            };
+        const videoOnly = [];
+        const audioOnly = [];
 
-            const key = `${item.container}_${item.qualityLabel}`;
-            if (!seenKeys.has(key)) {
-              seenKeys.add(key);
-              uniqueVideoWithAudio.push(item);
+        const seenAudio = new Set();
+        const seenVideoOnly = new Set();
+        const seenMuxed = new Set();
+        const seenMerged = new Set();
+
+        const formatBytes = (bytes) => {
+          if (!bytes) return 'Stream';
+          return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        };
+
+        let bestAudioBitrate = 128;
+        let bestAudioSizePerSec = (128 * 1024) / 8;
+        for (const f of formatsList) {
+          if (f.acodec && f.acodec !== 'none' && (!f.vcodec || f.vcodec === 'none')) {
+            const abr = f.abr || f.tbr || 128;
+            if (abr > bestAudioBitrate) {
+              bestAudioBitrate = abr;
+              bestAudioSizePerSec = (abr * 1024) / 8;
             }
           }
         }
 
-        const hdVideoOnly = videoOnly.filter(f => {
-          const q = f.qualityLabel.toLowerCase();
-          return q.includes('1080') || q.includes('1440') || q.includes('2160') || q.includes('4k') || q.includes('720');
-        });
+        for (const f of formatsList) {
+          const hasAudio = f.acodec && f.acodec !== 'none';
+          const hasVideo = f.vcodec && f.vcodec !== 'none';
 
-        for (const f of hdVideoOnly) {
-          const key = `${f.container}_${f.qualityLabel}`;
-          if (!seenKeys.has(key)) {
-            f.needsMerging = true;
-            seenKeys.add(key);
-            uniqueVideoWithAudio.push(f);
+          if (hasAudio && !hasVideo) {
+            const bitrate = Math.round(f.abr || f.tbr || 128);
+            const ext = f.ext || 'm4a';
+            const key = `${ext}_${bitrate}`;
+
+            if (!seenAudio.has(key)) {
+              seenAudio.add(key);
+              const size = f.filesize || f.filesize_approx || null;
+              audioOnly.push({
+                itag: f.format_id,
+                container: ext,
+                audioBitrate: bitrate,
+                sizeBytes: size,
+                sizeLabel: formatBytes(size)
+              });
+            }
+          }
+
+          let height = f.height || null;
+          if (!height && f.resolution) {
+            const match = f.resolution.match(/(\d+)x(\d+)/);
+            if (match) height = parseInt(match[2]);
+          }
+          if (!height && f.format_note) {
+            const match = f.format_note.match(/(\d+)p/);
+            if (match) height = parseInt(match[1]);
+          }
+          if (!height && hasVideo) {
+            height = 360;
+          }
+
+          if (hasVideo) {
+            const ext = f.ext || 'mp4';
+            const fps = f.fps || 30;
+            const fpsLabel = fps > 30 ? `${fps}` : '';
+            
+            let label = `${height}p${fpsLabel}`;
+            if (height >= 4320) label += ' (8K)';
+            else if (height >= 2160) label += ' (4K)';
+            else if (height >= 1440) label += ' (2K)';
+            else if (height >= 1080) label += ' (FHD)';
+            else if (height >= 720) label += ' (HD)';
+
+            const size = f.filesize || f.filesize_approx || null;
+
+            if (hasAudio) {
+              const key = `${height}_${ext}`;
+              if (!seenMuxed.has(key)) {
+                seenMuxed.add(key);
+                uniqueVideoWithAudio.push({
+                  itag: f.format_id,
+                  container: ext,
+                  qualityLabel: label,
+                  height: height,
+                  fps: fps,
+                  sizeBytes: size,
+                  sizeLabel: formatBytes(size),
+                  needsMerging: false
+                });
+              }
+            }
+
+            if (!hasAudio) {
+              const key = `${height}_${ext}_${fps}`;
+              if (!seenVideoOnly.has(key)) {
+                seenVideoOnly.add(key);
+                videoOnly.push({
+                  itag: f.format_id,
+                  container: ext,
+                  qualityLabel: label,
+                  height: height,
+                  fps: fps,
+                  sizeBytes: size,
+                  sizeLabel: formatBytes(size)
+                });
+              }
+            }
           }
         }
+
+        for (const v of videoOnly) {
+          const key = `${v.height}_${v.container}`;
+          const hasMuxed = uniqueVideoWithAudio.some(m => m.height === v.height && m.container === v.container);
+          
+          if (!hasMuxed && !seenMerged.has(key)) {
+            seenMerged.add(key);
+            
+            let estimatedSize = v.sizeBytes;
+            if (estimatedSize) {
+              estimatedSize += Math.round(bestAudioSizePerSec * duration);
+            }
+
+            uniqueVideoWithAudio.push({
+              itag: v.itag,
+              container: v.container,
+              qualityLabel: v.qualityLabel,
+              height: v.height,
+              fps: v.fps,
+              sizeBytes: estimatedSize || null,
+              sizeLabel: formatBytes(estimatedSize),
+              needsMerging: true
+            });
+          }
+        }
+
+        uniqueVideoWithAudio.sort((a, b) => {
+          if (b.height !== a.height) return b.height - a.height;
+          return b.fps - a.fps;
+        });
+        audioOnly.sort((a, b) => b.audioBitrate - a.audioBitrate);
+        videoOnly.sort((a, b) => {
+          if (b.height !== a.height) return b.height - a.height;
+          return b.fps - a.fps;
+        });
 
         res.json({
           title: info.title || 'YouTube Video',
