@@ -312,50 +312,69 @@ document.addEventListener("DOMContentLoaded", () => {
     ytVideoOnlyList.innerHTML = '';
 
     if (data.isFallback) {
-      // 1. Render Fallback Video Button
+      // 1. Render Fallback Video Buttons
       ytFallbackAlert.classList.remove("hidden");
-      const videoItem = document.createElement("div");
-      videoItem.className = "format-item";
-      videoItem.innerHTML = `
-        <div class="format-quality">
-          <span>Best Video (1080p)</span>
-          <span class="badge badge-hd">Cloud Fallback</span>
-        </div>
-        <div class="format-size">Fast Download</div>
-        <div class="format-ext">mp4</div>
-        <div>
-          <button class="download-btn btn-yt-download" data-itag="best" data-type="video" data-merge="cobalt">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="download-btn-icon">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-            </svg>
-            <span>Get</span>
-          </button>
-        </div>
-      `;
-      ytVideoAudioList.appendChild(videoItem);
+      
+      const fallbackQualities = [
+        { label: '4K (2160p)', itag: '2160', container: 'mp4', badgeClass: 'badge-hd' },
+        { label: '1440p (2K)', itag: '1440', container: 'mp4', badgeClass: 'badge-hd' },
+        { label: '1080p (Full HD)', itag: '1080', container: 'mp4', badgeClass: 'badge-hd' },
+        { label: '720p (HD)', itag: '720', container: 'mp4', badgeClass: 'badge-hd' },
+        { label: '480p', itag: '480', container: 'mp4', badgeClass: 'badge-hd' },
+        { label: '360p', itag: '360', container: 'mp4', badgeClass: 'badge-hd' }
+      ];
 
-      // 2. Render Fallback Audio Button
-      const audioItem = document.createElement("div");
-      audioItem.className = "format-item";
-      audioItem.innerHTML = `
-        <div class="format-quality">
-          <span>High Quality Audio</span>
-          <span class="badge badge-audio">MP3</span>
-        </div>
-        <div class="format-size">Fast Download</div>
-        <div class="format-ext">mp3</div>
-        <div>
-          <button class="download-btn btn-yt-download" data-itag="bestaudio" data-type="audio" data-merge="cobalt">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="download-btn-icon">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-            </svg>
-            <span>Get</span>
-          </button>
-        </div>
-      `;
-      ytAudioOnlyList.appendChild(audioItem);
+      fallbackQualities.forEach(q => {
+        const videoItem = document.createElement("div");
+        videoItem.className = "format-item";
+        videoItem.innerHTML = `
+          <div class="format-quality">
+            <span>${q.label}</span>
+            <span class="badge ${q.badgeClass}">Cloud Fallback</span>
+          </div>
+          <div class="format-size">Fast Download</div>
+          <div class="format-ext">${q.container}</div>
+          <div>
+            <button class="download-btn btn-yt-download" data-itag="${q.itag}" data-type="video" data-merge="cobalt">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="download-btn-icon">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              <span>Get</span>
+            </button>
+          </div>
+        `;
+        ytVideoAudioList.appendChild(videoItem);
+      });
+
+      // 2. Render Fallback Audio Buttons
+      const fallbackAudios = [
+        { label: 'Super High Quality (320kbps)', itag: '320', container: 'mp3', badgeClass: 'badge-audio' },
+        { label: 'High Quality (128kbps)', itag: '128', container: 'mp3', badgeClass: 'badge-audio' }
+      ];
+
+      fallbackAudios.forEach(q => {
+        const audioItem = document.createElement("div");
+        audioItem.className = "format-item";
+        audioItem.innerHTML = `
+          <div class="format-quality">
+            <span>${q.label}</span>
+            <span class="badge ${q.badgeClass}">Cloud Fallback</span>
+          </div>
+          <div class="format-size">Fast Download</div>
+          <div class="format-ext">${q.container}</div>
+          <div>
+            <button class="download-btn btn-yt-download" data-itag="${q.itag}" data-type="audio" data-merge="cobalt">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="download-btn-icon">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              <span>Get</span>
+            </button>
+          </div>
+        `;
+        ytAudioOnlyList.appendChild(audioItem);
+      });
+
       ytVideoOnlyList.innerHTML = '<div class="no-formats">Not available in Cloud Fallback mode. Please run the local engine.</div>';
-
     } else {
       ytFallbackAlert.classList.add("hidden");
       const formats = data.formats;

@@ -434,8 +434,8 @@ app.get('/api/download', async (req, res) => {
   if (needsMerging === 'cobalt') {
     try {
       const isAudioOnly = (type === 'audio');
-      console.log(`Cloud Fallback requested. Querying Cobalt API for url: ${url}, audio: ${isAudioOnly}`);
-      const cobaltUrl = await getCobaltDownloadUrl(url, isAudioOnly);
+      console.log(`Cloud Fallback requested. Querying Cobalt API for url: ${url}, audio: ${isAudioOnly}, quality: ${itag}`);
+      const cobaltUrl = await getCobaltDownloadUrl(url, isAudioOnly, itag);
       if (cobaltUrl) {
         console.log(`Cloud Fallback Success! Redirecting to: ${cobaltUrl}`);
         return res.redirect(cobaltUrl);
@@ -711,12 +711,24 @@ app.get('/api/terabox/resolve', async (req, res) => {
 // ==========================================================================
 // 7. Helper Functions & Helper Parsers
 // ==========================================================================
-async function getCobaltDownloadUrl(videoUrl, isAudioOnly) {
+async function getCobaltDownloadUrl(videoUrl, isAudioOnly, qualityTag) {
   const instances = [
     'https://api.cobalt.liubquanti.click/',
     'https://cobalt.k6.cz/',
     'https://api.cobalt.tools/'
   ];
+
+  let videoQuality = '1080';
+  let audioBitrate = '128';
+
+  if (isAudioOnly) {
+    if (qualityTag === '320') audioBitrate = '320';
+    else if (qualityTag === '128') audioBitrate = '128';
+  } else {
+    if (['240', '360', '480', '720', '1080', '1440', '2160'].includes(qualityTag)) {
+      videoQuality = qualityTag;
+    }
+  }
 
   for (const instance of instances) {
     try {
@@ -724,9 +736,9 @@ async function getCobaltDownloadUrl(videoUrl, isAudioOnly) {
       const payload = JSON.stringify({
         url: videoUrl,
         downloadMode: isAudioOnly ? 'audio' : 'auto',
-        videoQuality: '1080',
+        videoQuality: videoQuality,
         audioFormat: 'mp3',
-        audioBitrate: '128'
+        audioBitrate: audioBitrate
       });
 
       const response = await new Promise((resolve, reject) => {
